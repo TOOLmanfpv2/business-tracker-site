@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Business Tracker Dashboard</title>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f0f0f0;
+    }
+
+    .topbar {
+        background: #1a1a1a;
+        color: white;
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .menu {
+        display: flex;
+        gap: 25px;
+    }
+
+    .menu-item {
+        cursor: pointer;
+        font-size: 16px;
+        color: white;
+    }
+
+    .container {
+        padding: 30px;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    button {
+        padding: 12px 20px;
+        background: #0078ff;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 16px;
+        margin-top: 10px;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+    }
+
+    .card {
+        background: white;
+        padding: 15px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+    }
+
+    label {
+        display: block;
+        margin-top: 10px;
+    }
+
+    input[type="range"] {
+        width: 100%;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <div style="font-size: 22px;">Business Tracker Dashboard</div>
+    <div class="menu">
+        <div class="menu-item" onclick="showPage('login')">Login</div>
+        <div class="menu-item" onclick="showPage('dashboard')">Dashboard</div>
+        <div class="menu-item" onclick="showPage('customers')">Customers</div>
+        <div class="menu-item" onclick="showPage('employees')">Employees</div>
+        <div class="menu-item" onclick="showPage('jobs')">Jobs</div>
+        <div class="menu-item" onclick="showPage('charts')">Charts</div>
+    </div>
+</div>
+
+<!-- LOGIN PAGE -->
+<div id="login" class="container">
+    <h2>Admin Login</h2>
+    <input id="adminUser" placeholder="Username">
+    <input id="adminPass" type="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="container hidden">
+    <h2>Dashboard</h2>
+    <div id="stats"></div>
+</div>
+
+<!-- CUSTOMERS -->
+<div id="customers" class="container hidden">
+    <h2>Customers</h2>
+
+    <input id="custName" placeholder="Customer Name">
+    <input id="custPhone" placeholder="Phone Number">
+    <input id="custNotes" placeholder="Notes">
+    <button onclick="addCustomer()">Add Customer</button>
+
+    <h3>Customer List</h3>
+    <div id="customerList"></div>
+</div>
+
+<!-- EMPLOYEES -->
+<div id="employees" class="container hidden">
+    <h2>Employees</h2>
+
+    <input id="empName" placeholder="Employee Name">
+    <input id="empPay" placeholder="Hourly Pay">
+    <input id="empNotes" placeholder="Notes">
+    <button onclick="addEmployee()">Add Employee</button>
+
+    <h3>Employee List</h3>
+    <div id="employeeList"></div>
+</div>
+
+<!-- JOBS -->
+<div id="jobs" class="container hidden">
+    <h2>Jobs</h2>
+
+    <input id="jobTitle" placeholder="Job Title">
+    <input id="jobCustomer" placeholder="Customer Name">
+    <input id="jobEmployee" placeholder="Assigned Employee">
+    <input id="jobCost" placeholder="Job Cost">
+    <input id="jobStatus" placeholder="Status (Pending/In Progress/Done)">
+    <button onclick="addJob()">Add Job</button>
+
+    <h3>Job List</h3>
+    <div id="jobList"></div>
+</div>
+
+<!-- CHARTS PAGE -->
+<div id="charts" class="container hidden">
+    <h2>Business Charts</h2>
+
+    <h3>Expenses</h3>
+    <canvas id="expenseChart" width="400" height="400"></canvas>
+
+    <!-- EXPENSE SLIDERS -->
+    <label>Fuel (Gas): <span id="fuelVal">50</span></label>
+    <input type="range" id="fuelSlider" min="0" max="500" value="50">
+
+    <label>Power: <span id="powerVal">30</span></label>
+    <input type="range" id="powerSlider" min="0" max="500" value="30">
+
+    <label>Employee Cost: <span id="empVal">100</span></label>
+    <input type="range" id="empSlider" min="0" max="2000" value="100">
+
+    <label>Tools & Repairs: <span id="toolsVal">40</span></label>
+    <input type="range" id="toolsSlider" min="0" max="1000" value="40">
+
+    <label>Vehicle Maintenance: <span id="vehicleVal">60</span></label>
+    <input type="range" id="vehicleSlider" min="0" max="1000" value="60">
+
+    <label>Insurance: <span id="insVal">80</span></label>
+    <input type="range" id="insSlider" min="0" max="2000" value="80">
+
+    <label>Supplies: <span id="supVal">25</span></label>
+    <input type="range" id="supSlider" min="0" max="1000" value="25">
+
+    <label>Advertising: <span id="adVal">20</span></label>
+    <input type="range" id="adSlider" min="0" max="1000" value="20">
+
+    <label>Misc Expense: <span id="miscVal">10</span></label>
+    <input type="range" id="miscSlider" min="0" max="1000" value="10">
+
+    <label>Blank Expense 1: <span id="blank1Val">0</span></label>
+    <input type="range" id="blank1Slider" min="0" max="1000" value="0">
+
+    <label>Blank Expense 2: <span id="blank2Val">0</span></label>
+    <input type="range" id="blank2Slider" min="0" max="1000" value="0">
+
+    <hr>
+
+    <h3>Income</h3>
+    <canvas id="incomeChart" width="400" height="400"></canvas>
+
+    <!-- INCOME SLIDERS -->
+    <label>Lawn Care: <span id="lawnVal">200</span></label>
+    <input type="range" id="lawnSlider" min="0" max="5000" value="200">
+
+    <label>Yard Work: <span id="yardVal">150</span></label>
+    <input type="range" id="yardSlider" min="0" max="5000" value="150">
+
+    <label>Power Washing: <span id="washVal">300</span></label>
+    <input type="range" id="washSlider" min="0" max="5000" value="300">
+
+    <label>Snow Removal: <span id="snowVal">180</span></label>
+    <input type="range" id="snowSlider" min="0" max="5000" value="180">
+
+    <label>Junk Hauling: <span id="junkVal">120</span></label>
+    <input type="range" id="junkSlider" min="0" max="5000" value="120">
+
+    <label>Landscaping: <span id="landVal">250</span></label>
+    <input type="range" id="landSlider" min="0" max="5000" value="250">
+
+    <label>Blank Income 1: <span id="incBlank1Val">0</span></label>
+    <input type="range" id="incBlank1Slider" min="0" max="5000" value="0">
+
+    <label>Blank Income 2: <span id="incBlank2Val">0</span></label>
+    <input type="range" id="incBlank2Slider" min="0" max="5000" value="0">
+</div>
+
+<script>
+    let customers = [];
+    let employees = [];
+    let jobs = [];
+    let adminLoggedIn = false;
+
+    function showPage(page) {
+        document.querySelectorAll('.container').forEach(div => div.classList.add('hidden'));
+        document.getElementById(page).classList.remove('hidden');
+
+        if (page === "dashboard") updateDashboard();
+        if (page === "customers") updateCustomers();
+        if (page === "employees") updateEmployees();
+        if (page === "jobs") updateJobs();
+        if (page === "charts") {
+            updateExpenseChart();
+            updateIncomeChart();
+        }
+    }
+
+    function login() {
+        const u = document.getElementById("adminUser").value;
+        const p = document.getElementById("adminPass").value;
+
+        if (u === "admin" && p === "1234") {
+            adminLoggedIn = true;
+            alert("Admin logged in!");
+            showPage("dashboard");
+        } else {
+            alert("Invalid admin login");
+        }
+    }
+
+    function addCustomer() {
+        customers.push({
+            name: document.getElementById("custName").value,
+            phone: document.getElementById("custPhone").value,
+            notes: document.getElementById("custNotes").value
+        });
+
+        document.getElementById("custName").value = "";
+        document.getElementById("custPhone").value = "";
+        document.getElementById("custNotes").value = "";
+
+        updateCustomers();
+    }
+
+    function updateCustomers() {
+        const list = document.getElementById("customerList");
+        list.innerHTML = "";
+
+        customers.forEach((c, i) => {
+            list.innerHTML += `
+                <div class="card">
+                    <strong>${c.name}</strong><br>
+                    Phone: ${c.phone}<br>
+                    Notes: ${c.notes}<br>
+                    <button onclick="deleteCustomer(${i})" style="background:#c62828;">Delete</button>
+                </div>
+            `;
+        });
+    }
+
+    function deleteCustomer(i) {
+        customers.splice(i, 1);
+        updateCustomers();
+    }
+
+    function addEmployee() {
+        employees.push({
+            name: document.getElementById("empName").value,
+            pay: document.getElementById("empPay").value,
+            notes: document.getElementById("empNotes").value
+        });
+
+        document.getElementById("empName").value = "";
+        document.getElementById("empPay").value = "";
+        document.getElementById("empNotes").value = "";
+
+        updateEmployees();
+    }
+
+    function updateEmployees() {
+        const list = document.getElementById("employeeList");
+        list.innerHTML = "";
+
+        employees.forEach((e, i) => {
+            list.innerHTML += `
+                <div class="card">
+                    <strong>${e.name}</strong><br>
+                    Pay: $${e.pay}/hr<br>
+                    Notes: ${e.notes}<br>
+                    <button onclick="deleteEmployee(${i})" style="background:#c62828;">Delete</button>
+                </div>
+            `;
+        });
+    }
+
+    function deleteEmployee(i) {
+        employees.splice(i, 1);
+        updateEmployees();
+    }
+
+    function addJob() {
+        jobs.push({
+            title: document.getElementById("jobTitle").value,
+            customer: document.getElementById("jobCustomer").value,
+            employee: document.getElementById("jobEmployee").value,
+            cost: Number(document.getElementById("jobCost").value),
+            status: document.getElementById("jobStatus").value
+        });
+
+        document.getElementById("jobTitle").value = "";
+        document.getElementById("jobCustomer").value = "";
+        document.getElementById("jobEmployee").value = "";
+        document.getElementById("jobCost").value = "";
+        document.getElementById("jobStatus").value = "";
+
+        updateJobs();
+    }
+
+    function updateJobs() {
+        const list = document.getElementById("jobList");
+        list.innerHTML = "";
+
+        jobs.forEach((j, i) => {
+            list.innerHTML += `
+                <div class="card">
+                    <strong>${j.title}</strong><br>
+                    Customer: ${j.customer}<br>
+                    Employee: ${j.employee}<br>
+                    Cost: $${j.cost}<br>
+                    Status: ${j.status}<br>
+                    <button onclick="deleteJob(${i})" style="background:#c62828;">Delete</button>
+                </div>
+            `;
+        });
+    }
+
+    function deleteJob(i) {
+        jobs.splice(i, 1);
+        updateJobs();
+    }
+
+    function updateDashboard() {
+        const stats = document.getElementById("stats");
+
+        let revenue = jobs.reduce((t, j) => t + j.cost, 0);
+
+        stats.innerHTML = `
+            <div class="card">
+                <strong>Total Customers:</strong> ${customers.length}<br>
+                <strong>Total Employees:</strong> ${employees.length}<br>
+                <strong>Total Jobs:</strong> ${jobs.length}<br>
+                <strong>Total Revenue:</strong> $${revenue.toFixed(2)}
+            </div>
+        `;
+    }
+
+    /* ============================
+       EXPANDED CHART SYSTEM
+       ============================ */
+
+    let expenseChart = new Chart(document.getElementById("expenseChart"), {
+        type: "pie",
+        data: {
+            labels: [
+                "Fuel", "Power", "Employee Cost", "Tools & Repairs",
+                "Vehicle Maintenance", "Insurance", "Supplies",
+                "Advertising", "Misc Expense", "Blank 1", "Blank 2"
+            ],
+            datasets: [{
+                data: [50, 30, 100, 40, 60, 80, 25, 20, 10, 0, 0],
+                backgroundColor: [
+                    "#ff6384", "#36a2eb", "#ffce56", "#8e44ad",
+                    "#2ecc71", "#e67e22", "#3498db", "#9b59b6",
+                    "#f1c40f", "#95a5a6", "#34495e"
+                ]
+            }]
+        }
+    });
+
+    let incomeChart = new Chart(document.getElementById("incomeChart"), {
+        type: "pie",
+        data: {
+            labels: [
+                "Lawn Care", "Yard Work", "Power Washing",
+                "Snow Removal", "Junk Hauling", "Landscaping",
+                "Blank Income 1", "Blank Income 2"
+            ],
+            datasets: [{
+                data: [200, 150, 300, 180, 120, 250, 0, 0],
+                backgroundColor: [
+                    "#2ecc71", "#3498db", "#e67e22", "#9b59b6",
+                    "#1abc9c", "#f39c12", "#95a5a6", "#34495e"
+                ]
+            }]
+        }
+    });
+
+    function updateExpenseChart() {
+        const vals = [
+            fuelSlider.value,
+            powerSlider.value,
+            empSlider.value,
+            toolsSlider.value,
+            vehicleSlider.value,
+            insSlider.value,
+            supSlider.value,
+            adSlider.value,
+            miscSlider.value,
+            blank1Slider.value,
+            blank2Slider.value
+        ].map(Number);
+
+        fuelVal.innerText = vals[0];
+        powerVal.innerText = vals[1];
+        empVal.innerText = vals[2];
+        toolsVal.innerText = vals[3];
+        vehicleVal.innerText = vals[4];
+        insVal.innerText = vals[5];
+        supVal.innerText = vals[6];
+        adVal.innerText = vals[7];
+        miscVal.innerText = vals[8];
+        blank1Val.innerText = vals[9];
+        blank2Val.innerText = vals[10];
+
+        expenseChart.data.datasets[0].data = vals;
+        expenseChart.update();
+    }
+
+    function updateIncomeChart() {
+        const vals = [
+            lawnSlider.value,
+            yardSlider.value,
+            washSlider.value,
+            snowSlider.value,
+            junkSlider.value,
+            landSlider.value,
+            incBlank1Slider.value,
+            incBlank2Slider.value
+        ].map(Number);
+
+        lawnVal.innerText = vals[0];
+        yardVal.innerText = vals[1];
+        washVal.innerText = vals[2];
+        snowVal.innerText = vals[3];
+        junkVal.innerText = vals[4];
+        landVal.innerText = vals[5];
+        incBlank1Val.innerText = vals[6];
+        incBlank2Val.innerText = vals[7];
+
+        incomeChart.data.datasets[0].data = vals;
+        incomeChart.update();
+    }
+
+    [
+     "fuelSlider","powerSlider","empSlider","toolsSlider","vehicleSlider",
+     "insSlider","supSlider","adSlider","miscSlider","blank1Slider","blank2Slider",
+     "lawnSlider","yardSlider","washSlider","snowSlider","junkSlider",
+     "landSlider","incBlank1Slider","incBlank2Slider"
+    ].forEach(id => {
+        document.getElementById(id).addEventListener("input", () => {
+            updateExpenseChart();
+            updateIncomeChart();
+        });
+    });
+</script>
+
+</body>
+</html>
